@@ -14,6 +14,7 @@
 import { buildConfig, env_ } from "./config";
 import { MockSource } from "./sources/mock";
 import { InstagramSource } from "./sources/instagram";
+import { SourceError } from "./sources/types";
 import { barberTemplateIsPlaceholder } from "./notify/templates";
 import { dispatch, type DispatchResult } from "./notify/dispatch";
 import type { Notifier } from "./notify";
@@ -102,6 +103,13 @@ export async function runCheck(opts: RunCheckOptions = {}): Promise<CheckReport>
       // Hard rule 1. A throw here never transitions anything.
       fetchOk = false;
       sourceError = err instanceof Error ? err.message : String(err);
+      // The response body is the only place Instagram says *why* it refused
+      // (expired session, revoked permission, deprecated field). It goes to
+      // the server log, not the audit log, because log/ is committed to a
+      // public repo and the body is not ours to publish.
+      if (err instanceof SourceError && err.detail !== undefined) {
+        console.error("[check] source error detail:", err.detail);
+      }
     }
   }
 
