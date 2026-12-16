@@ -290,3 +290,6 @@
 {"at":"2026-12-15T09:40:10.994Z","event":"source.error","detail":{"message":"Instagram responded 400"}}
 {"at":"2026-12-15T09:40:10.994Z","event":"check.inconclusive","detail":{"fetchOk":false,"hadPost":false,"streak":15}}
 {"at":"2026-12-15T09:40:11Z","event":"cron.run","status":"SAFE","fetchOk":false,"sourceError":"Instagram responded 400","conflict":false,"mail":[]}
+{"at":"2026-12-16T05:39:50.794Z","event":"source.error","detail":{"message":"Instagram responded 400"}}
+{"at":"2026-12-16T05:39:50.794Z","event":"check.inconclusive","detail":{"fetchOk":false,"hadPost":false,"streak":16}}
+{"at":"2026-12-16T05:39:51Z","event":"cron.run","status":"SAFE","fetchOk":false,"sourceError":"Instagram responded 400","conflict":false,"mail":[]}
