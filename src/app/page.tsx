@@ -36,6 +36,33 @@ export default async function Page() {
     ? Math.max(0, Date.parse(state.deadlineAt) - now.getTime())
     : (state.remainingMs ?? 0);
 
+  // SAFE is Jacob's hand-drawn loop and nothing else. The heading and caption
+  // stay in the markup, visually hidden, so screen readers and no-video
+  // browsers still get the status in words. The poster is a mid-loop frame:
+  // iOS Low Power Mode refuses to autoplay and shows it instead.
+  if (state.status === "SAFE") {
+    return (
+      <main className="safe-loop" data-status="SAFE">
+        <h1 className="visually-hidden">SAFE</h1>
+        <p className="visually-hidden">
+          Jacob has posted a video in the past two weeks, so his hair is safe.
+        </p>
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          poster="/safe-poster.jpg"
+          aria-hidden="true"
+        >
+          <source src="/safe.webm" type="video/webm" />
+          <source src="/safe.mp4" type="video/mp4" />
+        </video>
+      </main>
+    );
+  }
+
   return (
     <main
       className="screen"
@@ -53,12 +80,6 @@ export default async function Page() {
           {heading}
           <span className="cursor" aria-hidden="true" />
         </h1>
-
-        {state.status === "SAFE" ? (
-          <p className="caption">
-            Jacob <strong>has</strong> posted a video in the past two weeks, so his hair is safe.
-          </p>
-        ) : null}
 
         {state.status === "FAILURE" || state.status === "PENDING_REVIEW" ? (
           <p className="caption">

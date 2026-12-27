@@ -413,3 +413,41 @@ summary.tap {
     aspect-ratio: 4 / 3;
   }
 }
+
+/* --- SAFE loop ------------------------------------------------------------ */
+
+/* The animation's background is pure black, same as --bg, so the video edge
+   disappears and only the drawing shows. Contain, never cover: the "SAFE"
+   lettering sits near the left edge and cropping would cut it. */
+.safe-loop {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+
+.safe-loop video {
+  width: 100vw;
+  height: 100svh;
+  object-fit: contain;
+  display: block;
+}
+
+/* The scanline and vignette layers are for the terminal screens. Over a
+   hand-drawn animation they just muddy the line work. */
+body.crt:has(.safe-loop)::before,
+body.crt:has(.safe-loop)::after {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
