@@ -7,6 +7,7 @@
  */
 
 import { Countdown } from "@/components/Countdown";
+import { SafeLoop } from "@/components/SafeLoop";
 import { StatusBlock } from "@/components/StatusBlock";
 import { loadState } from "@/lib/store";
 import { hhmmss } from "@/lib/time";
@@ -39,7 +40,8 @@ export default async function Page() {
   // SAFE is Jacob's hand-drawn loop and nothing else. The heading and caption
   // stay in the markup, visually hidden, so screen readers and no-video
   // browsers still get the status in words. The poster is a mid-loop frame:
-  // iOS Low Power Mode refuses to autoplay and shows it instead.
+  // iOS Low Power Mode refuses to autoplay and shows it instead. SafeLoop
+  // explains why the loop needs more than the `loop` attribute.
   if (state.status === "SAFE") {
     return (
       <main className="safe-loop" data-status="SAFE">
@@ -47,18 +49,7 @@ export default async function Page() {
         <p className="visually-hidden">
           Jacob has posted a video in the past two weeks, so his hair is safe.
         </p>
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          poster="/safe-poster.jpg"
-          aria-hidden="true"
-        >
-          <source src="/safe.webm" type="video/webm" />
-          <source src="/safe.mp4" type="video/mp4" />
-        </video>
+        <SafeLoop />
       </main>
     );
   }
