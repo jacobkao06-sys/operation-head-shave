@@ -255,10 +255,3 @@ export async function currentOverrides() {
   return loadOverrides();
 }
 
-/** /admin/stats "take a snapshot now". Retakes today's if one exists. */
-export async function doStatsSnapshot(): Promise<void> {
-  await requireAdmin();
-  const { snapshotIfDue } = await import("@/lib/insights");
-  await snapshotIfDue(true);
-  revalidatePath("/admin/stats");
-}

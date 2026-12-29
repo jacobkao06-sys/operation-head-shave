@@ -78,6 +78,8 @@ export const env_ = {
 
   cronSecret: () => env("CRON_SECRET"),
   adminToken: () => env("ADMIN_TOKEN"),
+  /** Bearer for /api/stats/* only (private growth stats). Opens nothing else. */
+  statsToken: () => env("STATS_TOKEN"),
 
   /** MockSource driver. SPEC.md §11 phase 1. */
   mockLastPostAt: () => env("MOCK_LAST_POST_AT"),

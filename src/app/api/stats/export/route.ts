@@ -1,11 +1,11 @@
 /**
- * Admin-only download of the stats history: ?format=csv gives one row per
+ * Private download (STATS_TOKEN bearer, cron bearer or admin session) of the stats history: ?format=csv gives one row per
  * post (latest numbers), ?format=followers gives the daily follower series,
  * anything else gives every snapshot as JSON.
  */
 
 import { NextResponse } from "next/server";
-import { isAdmin } from "@/lib/auth";
+import { isStatsAuthorized } from "@/lib/auth";
 import {
   engagementRate,
   followsPer1k,
@@ -29,7 +29,7 @@ function csv(rows: (string | number | null | undefined)[][]): string {
 }
 
 export async function GET(req: Request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await isStatsAuthorized(req))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const format = new URL(req.url).searchParams.get("format");
   const snaps = await loadSnapshots();
 

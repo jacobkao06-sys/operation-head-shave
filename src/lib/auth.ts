@@ -20,6 +20,17 @@ export async function isCronAuthorized(req: Request): Promise<boolean> {
   return isAdmin();
 }
 
+/**
+ * The private stats endpoints: the stats bearer (used by Claude to refresh
+ * Jacob's private artifact), the cron bearer, or an admin session. The stats
+ * token opens nothing outside /api/stats.
+ */
+export async function isStatsAuthorized(req: Request): Promise<boolean> {
+  const token = env_.statsToken();
+  if (token && safeEqual(bearer(req), token)) return true;
+  return isCronAuthorized(req);
+}
+
 export async function isAdmin(): Promise<boolean> {
   const token = env_.adminToken();
   if (!token) return false;

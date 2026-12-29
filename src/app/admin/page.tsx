@@ -184,9 +184,6 @@ export default async function AdminPage() {
           <Link className="tap" href="/">
             PUBLIC PAGE →
           </Link>
-          <Link className="tap" href="/admin/stats">
-            INSTAGRAM STATS →
-          </Link>
         </p>
       </section>
 
