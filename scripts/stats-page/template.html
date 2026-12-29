@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instagram growth stats</title>
+<meta name="claude:search" content="A private, plain one-page report of an Instagram account's growth: follower count with weekly and monthly change and a trend line, the previous day's reach, a sortable table of recent posts, and audience breakdowns by age, gender, country, city and hour. Black text on white, like a simple memo or analytics summary.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#e4e4e4,#2c2c2c);--bar:light-dark(#111,#eee);--bar2:light-dark(#cfcfcf,#444)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,48px) max(16px,4vw) 64px}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 4px}
+h2{font-size:20px;margin:0 0 4px}
+section{border-top:1px solid var(--line);padding:28px 0}
+header{padding-bottom:24px}
+p{margin:0 0 12px}
+.mute{color:var(--mute);font-size:14px}
+.big{font-size:clamp(44px,8vw,64px);font-weight:700;line-height:1;letter-spacing:-.02em}
+.row{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:baseline;margin:8px 0 16px}
+.up{color:light-dark(#0a7a33,#4cd17a)}.down{color:light-dark(#b3261e,#ff7b72)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 24px;margin:16px 0 0}
+dt{color:var(--mute);font-size:14px}dd{margin:0;font-size:26px;font-weight:700}
+svg{display:block;width:100%;height:200px;overflow:visible}
+.scroll{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none;vertical-align:bottom;white-space:normal;min-width:72px}
+th:hover{color:var(--ink)}th[aria-sort]{color:var(--ink)}
+th:first-child,td:first-child{text-align:left}
+td.name{white-space:normal;min-width:200px;max-width:320px}
+td.name a{color:var(--ink)}td.name small{display:block;color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,th:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px 40px;margin-top:16px}
+h3{font-size:15px;margin:0 0 8px}
+.bars div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;padding:2px 0}
+.bars span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars i{display:block;height:12px;background:var(--bar);border-radius:2px}
+.bars span:last-child{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:120px}
+.hours i{display:block;background:var(--bar);border-radius:2px 2px 0 0}
+.hours i.peak{background:light-dark(#0a7a33,#4cd17a)}
+.hl{display:grid;grid-template-columns:repeat(4,1fr);font-size:13px;color:var(--mute);margin-top:4px}
+#tip{min-height:1.5em}
+footer{border-top:1px solid var(--line);padding-top:20px}
+footer p{color:var(--mute);font-size:14px}
+@media(max-width:600px){th:first-child,td.name{position:sticky;left:0;background:var(--bg);z-index:1;min-width:150px;max-width:44vw}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Instagram growth</h1>
+  <p class="mute" id="sub"></p>
+</header>
+
+<section id="followers">
+  <h2>Followers</h2>
+  <div class="big" id="fNow"></div>
+  <div class="row" id="fChange"></div>
+  <svg id="trend" aria-label="Followers over time"></svg>
+  <p class="mute" id="tip"></p>
+</section>
+
+<section id="yesterday">
+  <h2 id="dayTitle">Yesterday</h2>
+  <p class="mute">Totals for the whole account over one day.</p>
+  <dl id="day"></dl>
+</section>
+
+<section id="posts">
+  <h2>Your last 25 posts</h2>
+  <p class="mute">Engagement is likes, comments, saves and shares divided by the number of accounts reached. Saves + shares and follows are counted per 1,000 views, so big and small posts compare fairly. Instagram only reports follows for photos and carousels, and watch time only for Reels. Older posts (roughly before mid-2024) show — because Instagram no longer gives complete numbers for them. Click a column to sort.</p>
+  <div class="scroll"><table id="ptable"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<section id="audience">
+  <h2>Who's watching</h2>
+  <div class="tabs" role="group" aria-label="Audience">
+    <button id="aFollowers" aria-pressed="true">Your followers</button>
+    <button id="aEngaged" aria-pressed="false">People who interacted</button>
+  </div>
+  <p class="mute" id="aNote"></p>
+  <div class="grid" id="aGrid"></div>
+  <div style="margin-top:32px" id="hoursBox">
+    <h3>When your followers are on Instagram</h3>
+    <p class="mute">Followers online in each hour of the day, Pacific time (the clock Instagram reports in). The busiest hours are green.</p>
+    <div class="hours" id="hours"></div>
+    <div class="hl"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span></div>
+  </div>
+</section>
+
+<footer>
+  <p>Private to you. A snapshot is saved once a day; ask Claude to "refresh my Instagram stats" to update this page. Instagram only keeps about 90 days of post data and shows audience data for right now, so the daily snapshots are the long-term record.</p>
+  <p id="errs"></p>
+</footer>
+</main>
+
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const nf = new Intl.NumberFormat("en-US");
+const n = (v) => (typeof v === "number" ? nf.format(Math.round(v)) : "—");
+const pct = (v, d = 0) => (typeof v === "number" ? (v * 100).toFixed(d) + "%" : "—");
+const fix1 = (v) => (typeof v === "number" ? v.toFixed(1) : "—");
+const day = (iso, opts = { month: "short", day: "numeric" }) => new Date(iso.length === 10 ? iso + "T12:00:00Z" : iso).toLocaleDateString("en-US", { timeZone: iso.length === 10 ? "UTC" : undefined, ...opts });
+const signed = (v) => (v > 0 ? `<span class="up">+${nf.format(v)}</span>` : v < 0 ? `<span class="down">−${nf.format(-v)}</span>` : "no change");
+
+// Header
+$("sub").textContent = `@${D.username} · updated ${new Date(D.takenAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
+
+// Followers
+const F = D.followers;
+const last = F[F.length - 1];
+$("fNow").textContent = n(last?.n);
+const back = (days) => {
+  const cut = Date.parse(last.date) - days * 864e5;
+  const older = F.filter((x) => Date.parse(x.date) <= cut);
+  return older.length ? older[older.length - 1] : null;
+};
+const firstDay = day(F[0].date);
+$("fChange").innerHTML = [7, 30].map((d) => {
+  const b = back(d);
+  return `<span>Last ${d} days: ${b ? signed(last.n - b.n) : `<span class="mute">not enough history yet</span>`}</span>`;
+}).join("");
+
+const svg = $("trend");
+function drawTrend() {
+  const w = svg.clientWidth, h = 200, pad = { l: 8, r: 8, t: 16, b: 24 };
+  if (F.length < 2) {
+    svg.style.height = "0";
+    $("tip").textContent = `The trend line starts with the first daily snapshot on ${firstDay} and fills in as days are added.`;
+    return;
+  }
+  const xs = F.map((p) => Date.parse(p.date)), ys = F.map((p) => p.n);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  let y0 = Math.min(...ys), y1 = Math.max(...ys);
+  if (y0 === y1) { y0 -= 1; y1 += 1; }
+  const X = (t) => pad.l + ((t - x0) / (x1 - x0)) * (w - pad.l - pad.r);
+  const Y = (v) => pad.t + (1 - (v - y0) / (y1 - y0)) * (h - pad.t - pad.b);
+  const d = F.map((p, i) => `${i ? "L" : "M"}${X(xs[i]).toFixed(1)},${Y(p.n).toFixed(1)}`).join("");
+  svg.innerHTML =
+    `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2"/>` +
+    `<text x="${pad.l}" y="${h - 4}" font-size="12" fill="var(--mute)">${esc(day(F[0].date))}</text>` +
+    `<text x="${w - pad.r}" y="${h - 4}" font-size="12" fill="var(--mute)" text-anchor="end">${esc(day(last.date))}</text>` +
+    `<circle id="dot" r="4" fill="currentColor" cx="${X(xs[xs.length - 1])}" cy="${Y(last.n)}"/>`;
+  $("tip").textContent = `${day(last.date)}: ${n(last.n)} followers. Point at the line to see other days.`;
+  svg.onpointermove = (e) => {
+    const r = svg.getBoundingClientRect(), t = x0 + ((e.clientX - r.left - pad.l) / (w - pad.l - pad.r)) * (x1 - x0);
+    let i = 0; xs.forEach((v, j) => { if (Math.abs(v - t) < Math.abs(xs[i] - t)) i = j; });
+    const dot = svg.querySelector("#dot"); dot.setAttribute("cx", X(xs[i])); dot.setAttribute("cy", Y(F[i].n));
+    $("tip").textContent = `${day(F[i].date)}: ${n(F[i].n)} followers`;
+  };
+}
+const ro = new ResizeObserver(drawTrend); ro.observe(svg);
+
+// Yesterday
+const M = D.day.metrics, R = D.day.reach;
+$("dayTitle").textContent = `Yesterday, ${day(D.day.date, { weekday: "long", month: "short", day: "numeric" })}`;
+let nonShare = null;
+if (R) {
+  const tot = Object.values(R).reduce((a, b) => a + b, 0);
+  const non = Object.entries(R).find(([k]) => /non/i.test(k))?.[1] ?? 0;
+  nonShare = tot ? non / tot : null;
+}
+$("day").innerHTML = [
+  ["Accounts reached", n(M.reach)],
+  ["Of those, people who don't follow you", pct(nonShare)],
+  ["Views", n(M.views)],
+  ["Accounts that interacted", n(M.accounts_engaged)],
+  ["Likes, comments, saves and shares", n(M.total_interactions)],
+  ["Saves", n(M.saves)],
+  ["Shares", n(M.shares)],
+].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+
+// Posts
+const posts = D.posts.map((p) => {
+  const m = p.m;
+  // Older posts come back with 0 views and partial counts: treat as missing.
+  const partial = !m.views;
+  const inter = typeof m.total_interactions === "number" ? m.total_interactions
+    : [p.likes, p.comments, m.saved, m.shares].reduce((a, v) => a + (typeof v === "number" ? v : 0), 0);
+  return {
+    ...p,
+    views: partial ? null : m.views,
+    reach: m.reach ?? null,
+    eng: !partial && m.reach ? inter / m.reach : null,
+    ss: m.views ? (((m.saved ?? 0) + (m.shares ?? 0)) / m.views) * 1000 : null,
+    fol: !p.reel && m.views && typeof m.follows === "number" ? (m.follows / m.views) * 1000 : null,
+    watch: typeof m.ig_reels_avg_watch_time === "number" ? m.ig_reels_avg_watch_time / 1000 : null,
+    t: Date.parse(p.at),
+  };
+});
+const cols = [
+  { k: "t", h: "Post" },
+  { k: "views", h: "Views", f: n },
+  { k: "reach", h: "Accounts reached", f: n },
+  { k: "eng", h: "Engagement", f: (v) => pct(v, 1) },
+  { k: "ss", h: "Saves + shares per 1,000 views", f: fix1 },
+  { k: "fol", h: "Follows per 1,000 views", f: fix1 },
+  { k: "watch", h: "Average watch (seconds)", f: fix1 },
+];
+let sortK = "t", sortDir = -1;
+function drawPosts() {
+  const head = $("ptable").tHead, body = $("ptable").tBodies[0];
+  head.innerHTML = "<tr>" + cols.map((c) => `<th tabindex="0" data-k="${c.k}"${c.k === sortK ? ` aria-sort="${sortDir < 0 ? "descending" : "ascending"}"` : ""}>${esc(c.h)}${c.k === sortK ? (sortDir < 0 ? " ↓" : " ↑") : ""}</th>`).join("") + "</tr>";
+  const rows = [...posts].sort((a, b) => {
+    const x = a[sortK], y = b[sortK];
+    if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1;
+    return (x - y) * sortDir;
+  });
+  body.innerHTML = rows.map((p) => {
+    const safe = /^https:\/\//.test(p.url) ? p.url : "";
+    const title = esc(p.caption || "(no caption)");
+    return `<tr><td class="name">${safe ? `<a href="${esc(safe)}" target="_blank" rel="noopener">${title}</a>` : title}<small>${esc(p.kind)} · ${esc(day(p.at, { month: "short", day: "numeric", year: "numeric" }))}</small></td>` +
+      cols.slice(1).map((c) => `<td>${esc(c.f(p[c.k]))}</td>`).join("") + "</tr>";
+  }).join("");
+}
+$("ptable").tHead.addEventListener("click", (e) => sortBy(e.target.closest("th")));
+$("ptable").tHead.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortBy(e.target.closest("th")); } });
+function sortBy(th) {
+  if (!th) return;
+  const k = th.dataset.k;
+  if (k === sortK) sortDir = -sortDir; else { sortK = k; sortDir = -1; }
+  drawPosts();
+  const again = $("ptable").tHead.querySelector(`th[data-k="${k}"]`); again && again.focus();
+}
+drawPosts();
+
+// Audience
+const regions = new Intl.DisplayNames(["en"], { type: "region" });
+const AGE = ["13-17", "18-24", "25-34", "35-44", "45-54", "55-64", "65+"];
+const GENDER = { F: "Women", M: "Men", U: "Not specified" };
+function bars(title, entries) {
+  if (!entries.length) return "";
+  const tot = entries.reduce((a, [, v]) => a + v, 0) || 1, max = Math.max(...entries.map(([, v]) => v)) || 1;
+  return `<div><h3>${esc(title)}</h3><div class="bars">` + entries.map(([k, v]) =>
+    `<div title="${esc(k)}: ${esc(nf.format(v))}"><span>${esc(k)}</span><i style="width:${(v / max) * 100}%"></i><span>${esc(pct(v / tot))}</span></div>`).join("") + "</div></div>";
+}
+function top(b, k = 10, name = (x) => x) {
+  return Object.entries(b || {}).sort((a, c) => c[1] - a[1]).slice(0, k).map(([x, v]) => [name(x), v]);
+}
+function country(code) { try { return regions.of(code) || code; } catch { return code; } }
+function drawAudience(which) {
+  const A = D.audience[which] || {};
+  $("aFollowers").setAttribute("aria-pressed", which === "followers");
+  $("aEngaged").setAttribute("aria-pressed", which === "engaged");
+  $("aNote").textContent = which === "followers"
+    ? "Everyone who follows you right now. Percentages are of the accounts Instagram could place."
+    : "Accounts that liked, commented, saved or shared something this month. Percentages are of the accounts Instagram could place.";
+  const html =
+    bars("Age", AGE.filter((a) => A.age && a in A.age).map((a) => [a, A.age[a]])) +
+    bars("Gender", Object.keys(GENDER).filter((g) => A.gender && g in A.gender).map((g) => [GENDER[g], A.gender[g]])) +
+    bars("Top countries", top(A.country, 10, country)) +
+    bars("Top cities", top(A.city, 10));
+  $("aGrid").innerHTML = html || `<p class="mute">Instagram didn't return this breakdown.</p>`;
+}
+$("aFollowers").onclick = () => drawAudience("followers");
+$("aEngaged").onclick = () => drawAudience("engaged");
+drawAudience("followers");
+
+const H = D.audience.onlineByHour;
+if (H) {
+  const vals = Array.from({ length: 24 }, (_, i) => H[i] ?? 0), max = Math.max(...vals) || 1;
+  const peak = [...vals].sort((a, b) => b - a)[2];
+  const lab = (i) => `${i % 12 || 12} ${i < 12 ? "am" : "pm"}`;
+  $("hours").innerHTML = vals.map((v, i) => `<i class="${v >= peak ? "peak" : ""}" style="height:${(v / max) * 100}%" title="${lab(i)} Pacific: ${nf.format(v)} followers online"></i>`).join("");
+} else $("hoursBox").hidden = true;
+
+if (D.errors?.length) $("errs").textContent = `Instagram didn't return ${D.errors.length} number${D.errors.length > 1 ? "s" : ""} in the latest snapshot; those show as —.`;
+}
+</script>
+</body>
+</html>
