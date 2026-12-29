@@ -99,6 +99,19 @@ jobs:
           git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
+      # Private growth stats (src/lib/insights.ts). At most one snapshot per
+      # UTC day; the endpoint skips if today's exists. Kept apart from the
+      # check and allowed to fail: stats must never break accountability. The
+      # response is a summary only, because this log is public.
+      - name: Daily stats snapshot
+        continue-on-error: true
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -sS --max-time 90 -X POST "$APP_URL/api/stats/snapshot" \
+            -H "Authorization: Bearer $CRON_SECRET" | jq -c . || true
+
       - name: Fail loudly on a broken rig
         if: always() && steps.call.outputs.http_code != '200'
         run: |

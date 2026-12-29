@@ -13,7 +13,9 @@ import { SourceError, type Post, type PostSource } from "./types";
 const GRAPH = "https://graph.instagram.com";
 const OAUTH = "https://api.instagram.com";
 const AUTHORIZE = "https://www.instagram.com/oauth/authorize";
-const SCOPE = "instagram_business_basic";
+// manage_insights is for the private stats page (src/lib/insights.ts), not the
+// check: the check only ever reads /me/media, which basic covers.
+const SCOPE = "instagram_business_basic,instagram_business_manage_insights";
 const DAY_MS = 86_400_000;
 
 interface MediaItem {
